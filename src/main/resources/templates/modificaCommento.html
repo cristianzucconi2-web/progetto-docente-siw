@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifica Commento</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+</head>
+<body>
+    <h1>Modifica il tuo commento</h1>
+
+    <!-- Action che punta alla rotta di modifica per le partite -->
+    <form th:action="@{'/commento/modifica/' + ${commento.id}}" method="post">
+        
+        <!-- Campo commento con il testo attuale -->
+        <textarea name="testo" rows="4" cols="50" required th:text="${commento.testo}"></textarea>
+        
+        <br>
+        <button type="submit">Salva Modifiche</button>
+        
+        <!-- Torna alla partita specifica -->
+        <a th:href="@{'/partita/' + ${commento.partita.id}}">Annulla</a>
+    </form>
+</body>
+</html>

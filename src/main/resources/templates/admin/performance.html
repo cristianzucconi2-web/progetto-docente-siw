@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Analisi Sperimentale — SiwCalcio</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <link rel="stylesheet" th:href="@{/css/navbar.css}" />
+    <style>
+        body { background: #f4f7fb; }
+        .perf-container { max-width: 1000px; margin: 40px auto; padding: 0 20px 60px; }
+
+        /* Header */
+        .header-section {
+            background: linear-gradient(135deg, #0d284a 0%, #1e528e 100%);
+            color: white; padding: 40px; border-radius: 16px;
+            margin-bottom: 30px; box-shadow: 0 10px 25px rgba(13,40,74,.2);
+        }
+        .header-section h1 { margin: 0 0 8px; font-size: 2rem; }
+        .header-section p  { margin: 0; color: #d0e1f9; font-size: 1rem; }
+
+        /* Card */
+        .card {
+            background: white; border-radius: 16px; border: 1px solid #eef2f6;
+            padding: 30px; margin-bottom: 28px;
+            box-shadow: 0 4px 16px rgba(0,0,0,.05);
+        }
+        .card h2 {
+            color: #0d284a; margin: 0 0 20px;
+            border-bottom: 2px solid #f0f4f8; padding-bottom: 10px; font-size: 1.3rem;
+        }
+        .card h3 { color: #1e528e; margin: 20px 0 8px; font-size: 1rem; }
+
+        /* Strategie pillole */
+        .strategy-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 10px; }
+        .strategy-pill {
+            border-radius: 10px; padding: 12px 14px;
+            font-size: .82rem; line-height: 1.45;
+        }
+        .pill-lazy  { background: #f1f3f5; border-left: 4px solid #6c757d; }
+        .pill-eager { background: #fff0f0; border-left: 4px solid #e74c3c; }
+        .pill-join  { background: #f0fff4; border-left: 4px solid #2ecc71; }
+        .pill-graph { background: #f0f6ff; border-left: 4px solid #3498db; }
+        .pill-title { font-weight: 700; margin-bottom: 4px; }
+
+        /* Selettore torneo */
+        .torneo-bar {
+            display: flex; align-items: center; gap: 14px;
+            background: #f8f9fa; border-radius: 10px; padding: 14px 20px;
+            margin-bottom: 28px; border: 1px solid #e0e7ef;
+        }
+        .torneo-bar label { font-weight: 600; color: #0d284a; white-space: nowrap; }
+        .torneo-bar select {
+            padding: 7px 12px; border-radius: 6px; border: 1px solid #ccd9e8;
+            background: white; font-size: .95rem; cursor: pointer;
+        }
+        .torneo-bar .note { color: #6c757d; font-size: .85rem; margin-left: auto; }
+
+        /* Barre */
+        .chart-container { display: flex; flex-direction: column; gap: 18px; margin: 10px 0; }
+        .bar-wrapper { display: flex; align-items: center; gap: 12px; }
+        .bar-label { width: 220px; font-weight: 600; color: #495057; font-size: .9rem; }
+        .bar-outer {
+            flex-grow: 1; height: 28px; background: #e9ecef;
+            border-radius: 14px; overflow: hidden;
+        }
+        .bar-inner {
+            height: 100%; border-radius: 14px;
+            display: flex; align-items: center; justify-content: flex-end;
+            padding-right: 12px; color: white; font-weight: 700; font-size: .8rem;
+            transition: width 1s ease-in-out;
+        }
+        .bar-optimal { background: #2ecc71; }
+        .bar-worst   { background: #e74c3c; }
+        .bar-neutral { background: #3498db; }
+        .bar-time  { width: 80px; text-align: right; font-weight: 700; color: #212529; font-size: .95rem; }
+
+        /* Tabella */
+        table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        th { background: #f8f9fa; color: #0d284a; font-weight: 600; padding: 10px 12px; text-align: left; }
+        td { padding: 10px 12px; border-top: 1px solid #f0f4f8; vertical-align: middle; }
+        tr:hover td { background: #fafcff; }
+
+        /* Badge */
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px;
+            font-size: .8rem; font-weight: 700;
+        }
+        .badge-gray { background: #e9ecef; color: #495057; }
+        .badge-red  { background: #fdecea; color: #c0392b; }
+        .badge-green{ background: #eafaf1; color: #1e8449; }
+        .badge-blue { background: #ebf5fb; color: #1a6ca8; }
+
+        /* Codice */
+        .code-block {
+            background: #1e1e2e; color: #cdd6f4;
+            padding: 16px 20px; border-radius: 10px;
+            font-family: 'Courier New', monospace; font-size: .88rem;
+            overflow-x: auto; margin: 10px 0 20px;
+        }
+        .code-kw   { color: #cba6f7; }
+        .code-ann  { color: #a6e3a1; }
+        .code-str  { color: #fab387; }
+        .code-cm   { color: #6c7086; font-style: italic; }
+
+        /* Discussione */
+        .discussion-box {
+            background: #f0f6ff; border-left: 4px solid #1e528e;
+            border-radius: 0 10px 10px 0; padding: 18px 22px; margin: 14px 0;
+            font-size: .93rem; line-height: 1.65;
+        }
+        .discussion-box strong { color: #0d284a; }
+
+        .highlight-box {
+            background: #eafaf1; border-left: 4px solid #2ecc71;
+            border-radius: 0 10px 10px 0; padding: 16px 22px; margin-top: 16px;
+            font-size: .93rem;
+        }
+
+        .alert-err {
+            background: #fdecea; color: #c0392b; border: 1px solid #f5c6cb;
+            padding: 14px 18px; border-radius: 10px; margin-bottom: 20px;
+        }
+
+        .miglioramento-badge {
+            display: inline-block; background: #0d284a; color: #f1c40f;
+            font-size: 1.1rem; font-weight: 700;
+            padding: 6px 18px; border-radius: 30px; margin-left: 10px;
+        }
+        .miglioramento-badge.badge-peggio { background: #c0392b; color: white; }
+
+        .back-btn {
+            display: inline-block; background: #6c757d; color: white;
+            padding: 10px 24px; border-radius: 8px; text-decoration: none;
+            font-weight: 600; transition: background .2s;
+        }
+        .back-btn:hover { background: #5a6268; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+
+    <main class="perf-container">
+
+        <!-- ═══════════════ HEADER ═══════════════ -->
+        <div class="header-section">
+            <h1>📊 Analisi Sperimentale — Strategie di Fetching JPA</h1>
+            <p>Confronto empirico di LAZY, EAGER, JOIN FETCH e EntityGraph sul caso d'uso: caricamento di un <strong>Torneo</strong> con le sue partite associate.</p>
+        </div>
+
+        <div th:if="${error}" class="alert-err" th:text="${error}"></div>
+
+        <div th:unless="${error}">
+
+            <!-- ═══════════════ SEZIONE 1 — METODOLOGIA ═══════════════ -->
+            <div class="card">
+                <h2>🔬 Metodologia</h2>
+                <p style="color:#555; margin-bottom:18px;">
+                    L'entità di riferimento è <strong>Torneo</strong>, che ha la relazione lazy <code>Set&lt;Partita&gt; partite</code>.
+                    Per ogni strategia vengono eseguiti <strong>10 cicli</strong> di lettura, preceduti da 3 cicli di riscaldamento.
+                    Per simulare scenari reali e disabilitare gli effetti della First-Level Cache (L1 Session Cache) che nasconderebbero le query duplicate,
+                    la cache di Hibernate viene svuotata <strong>ad ogni singola iterazione</strong> con <code>entityManager.clear()</code>.
+                </p>
+
+                <div class="strategy-grid">
+                    <div class="strategy-pill pill-lazy">
+                        <div class="pill-title">⚫ A. LAZY (No Access)</div>
+                        <code>findById(id)</code><br>
+                        Carica solo i campi scalari di Torneo. Non accede alle relazioni, eseguendo <strong>1 query SQL</strong>.
+                    </div>
+                    <div class="strategy-pill pill-eager">
+                        <div class="pill-title">🔴 B. EAGER (N+1)</div>
+                        <code>findWithEagerLoadById(id)</code><br>
+                        <code>@EntityGraph(type = LOAD)</code>: Hibernate carica Torneo e poi esegue una query aggiuntiva per le partite. Esegue <strong>2 query SQL</strong> (N+1), equivalente a <code>fetch = FetchType.EAGER</code>.
+                    </div>
+                    <div class="strategy-pill pill-join">
+                        <div class="pill-title">🟢 C. JOIN FETCH</div>
+                        <code>findByIdWithDetails(id)</code><br>
+                        Query JPQL personalizzata con <code>LEFT JOIN FETCH</code>. Carica Torneo e partite in <strong>1 sola query SQL</strong>.
+                    </div>
+                    <div class="strategy-pill pill-graph">
+                        <div class="pill-title">🔵 D. EntityGraph</div>
+                        <code>findWithEntityGraphById(id)</code><br>
+                        <code>@EntityGraph</code> dichiarativo. Carica Torneo e partite con join, eseguendo <strong>1 sola query SQL</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════════ SEZIONE 2 — SELETTORE ═══════════════ -->
+            <div class="torneo-bar">
+                <form action="/admin/performance" method="get" style="display:contents;">
+                    <label for="torneoId">🏆 Torneo di test:</label>
+                    <select name="torneoId" id="torneoId" onchange="this.form.submit()">
+                        <option th:each="t : ${tornei}"
+                                th:value="${t.id}"
+                                th:text="${t.nome + ' (' + t.anno + ')'}"
+                                th:selected="${t.id == selectedTorneoId}">
+                        </option>
+                    </select>
+                    <span class="note">10 iterazioni · cache svuotata ad ogni ciclo</span>
+                </form>
+            </div>
+
+            <!-- ═══════════════ SEZIONE 3 — GRAFICO ═══════════════ -->
+            <div class="card">
+                <h2>📈 Tempi Medi di Risposta (ms) — <span th:text="${selectedTorneoNome}"></span></h2>
+
+                <div class="chart-container">
+                    <div class="bar-wrapper">
+                        <div class="bar-label">A. LAZY (1 query, scalar)</div>
+                        <div class="bar-outer">
+                            <div class="bar-inner" th:classappend="${lazyBarClass}" th:style="'width: ' + ${lazyWidth} + '%'" th:text="${lazyLabel}"></div>
+                        </div>
+                        <div class="bar-time" th:text="${lazyTime} + ' ms'"></div>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar-label">B. EAGER (2 query, N+1)</div>
+                        <div class="bar-outer">
+                            <div class="bar-inner" th:classappend="${eagerBarClass}" th:style="'width: ' + ${eagerWidth} + '%'" th:text="${eagerLabel}"></div>
+                        </div>
+                        <div class="bar-time" th:text="${eagerTime} + ' ms'"></div>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar-label">C. JOIN FETCH (1 query, join)</div>
+                        <div class="bar-outer">
+                            <div class="bar-inner" th:classappend="${joinBarClass}" th:style="'width: ' + ${joinWidth} + '%'" th:text="${joinLabel}"></div>
+                        </div>
+                        <div class="bar-time" th:text="${joinTime} + ' ms'"></div>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar-label">D. EntityGraph (1 query, graph)</div>
+                        <div class="bar-outer">
+                            <div class="bar-inner" th:classappend="${graphBarClass}" th:style="'width: ' + ${graphWidth} + '%'" th:text="${graphLabel}"></div>
+                        </div>
+                        <div class="bar-time" th:text="${graphTime} + ' ms'"></div>
+                    </div>
+                </div>
+
+                <p style="text-align:center; color:#555; margin-top:8px; font-size:.9rem;">
+                    JOIN FETCH vs EAGER (N+1):
+                    <span class="miglioramento-badge badge-peggio"
+                          th:text="${miglioramento} + '% più lento'"
+                          th:if="${miglioramentoSegno == 'peggio'}"></span>
+                    <span class="miglioramento-badge"
+                          th:text="${miglioramento} + '% più veloce'"
+                          th:if="${miglioramentoSegno == 'meglio'}"></span>
+                </p>
+            </div>
+
+            <!-- ═══════════════ SEZIONE 4 — TABELLA ═══════════════ -->
+            <div class="card">
+                <h2>🔍 Riepilogo Comparativo</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Strategia</th>
+                            <th>Query SQL emesse</th>
+                            <th>Tempo medio</th>
+                            <th>Comportamento ed Efficienza</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>A. LAZY</strong></td>
+                            <td><span class="badge badge-gray">1 query</span></td>
+                            <td th:text="${lazyTime} + ' ms'"></td>
+                            <td>Estremamente veloce perché non carica né inizializza la collezione.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>B. EAGER (N+1)</strong></td>
+                            <td><span class="badge badge-red">2 query (N+1)</span></td>
+                            <td th:text="${eagerTime} + ' ms'"></td>
+                            <td>Lento: carica Torneo e poi effettua query addizionale per caricare le partite.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>C. JOIN FETCH</strong></td>
+                            <td><span class="badge badge-green">1 query</span></td>
+                            <td th:text="${joinTime} + ' ms'"></td>
+                            <td>Risolve il problema N+1 caricando tutto con una INNER/LEFT JOIN in un solo round-trip.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>D. EntityGraph</strong></td>
+                            <td><span class="badge badge-blue">1 query</span></td>
+                            <td th:text="${graphTime} + ' ms'"></td>
+                            <td>Dichiarativo ed equivalente a JOIN FETCH. Molto performante.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ═══════════════ SEZIONE 5 — DISCUSSIONE ═══════════════ -->
+            <div class="card">
+                <h2>💬 Discussione dei Risultati</h2>
+
+                <h3>⚫ A. LAZY — Accesso Ottimizzato di Default</h3>
+                <div class="discussion-box">
+                    La strategia <strong>LAZY</strong> è velocissima perché interroga solo la tabella <code>Torneo</code>.
+                    Se nella pagina web corrente non dobbiamo mostrare la lista delle partite, questa è la scelta ottimale, 
+                    poiché evita di caricare dati inutili in memoria.
+                </div>
+
+                <h3>🔴 B. EAGER (N+1) — Il Problema delle query duplicate</h3>
+                <div class="discussion-box">
+                    Quando forziamo il caricamento immediato delle associazioni (simulando l'eager loading) senza aver ottimizzato la query,
+                    Hibernate esegue una prima SELECT per il torneo e poi **una SELECT successiva** per caricare le partite associate.
+                    Su larga scala (es. visualizzare una lista di 20 tornei), questo comportamento genera 21 query (1 + 20),
+                    sovraccaricando il database e degradando le prestazioni dell'applicazione.
+                </div>
+
+                <h3>🟢 C. JOIN FETCH e 🔵 D. EntityGraph — Soluzioni Singola Query</h3>
+                <div class="discussion-box">
+                    Sia <strong>JOIN FETCH</strong> (JPQL) sia <strong>@EntityGraph</strong> risolvono il problema N+1,
+                    istruendo Hibernate a generare una query SQL unica con <code>LEFT OUTER JOIN</code>.
+                    I risultati mostrano che caricare il Torneo con le sue partite in un unico round-trip è **molto più efficiente**
+                    rispetto ad effettuare query separate (EAGER).
+                </div>
+
+                <h3>✅ Scelta Implementativa Adottata</h3>
+                <div class="highlight-box">
+                    Nel progetto abbiamo mantenuto le relazioni come <strong>LAZY</strong> di default.
+                    Per i casi d'uso dove sappiamo a priori che le partite dovranno essere visualizzate (es. dettagli torneo, calcolo classifica),
+                    richiamiamo i metodi ottimizzati del repository che sfruttano <strong>JOIN FETCH</strong> o <strong>EntityGraph</strong>.
+                    Questo garantisce flessibilità ed efficienza.
+                </div>
+            </div>
+
+            <!-- ═══════════════ SEZIONE 6 — CODICE ═══════════════ -->
+            <div class="card">
+                <h2>💻 Implementazione nel Repository</h2>
+
+                <h3>Strategia C — JOIN FETCH (TorneoRepository.java)</h3>
+                <div class="code-block">
+<span class="code-ann">@Query</span>(<span class="code-str">"SELECT DISTINCT t FROM Torneo t "</span> +<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="code-str">"LEFT JOIN FETCH t.partite p "</span> +<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="code-str">"WHERE t.id = :id"</span>)<br>
+Optional&lt;Torneo&gt; <span class="code-kw">findByIdWithDetails</span>(<span class="code-ann">@Param</span>(<span class="code-str">"id"</span>) Long id);
+                </div>
+
+                <h3>Strategia D — EntityGraph (TorneoRepository.java)</h3>
+                <div class="code-block">
+<span class="code-ann">@EntityGraph</span>(attributePaths = {<span class="code-str">"partite"</span>})<br>
+Optional&lt;Torneo&gt; <span class="code-kw">findWithEntityGraphById</span>(Long id);
+                </div>
+
+                <h3>Strategia B — EAGER reale (TorneoRepository.java)</h3>
+                <div class="code-block">
+<span class="code-ann">@EntityGraph</span>(attributePaths = {<span class="code-str">"partite"</span>}, type = EntityGraph.EntityGraphType.<span class="code-kw">LOAD</span>)<br>
+Optional&lt;Torneo&gt; <span class="code-kw">findWithEagerLoadById</span>(Long id);
+                </div>
+
+                <h3>Misurazioni nel Controller (PerformanceController.java)</h3>
+                <div class="code-block">
+<span class="code-cm">// LAZY (Carica solo Torneo)</span><br>
+entityManager.clear();<br>
+Torneo t = torneoService.findById(id);<br>
+String nome = t.getNome();<br><br>
+<span class="code-cm">// EAGER (EntityGraph type LOAD, query aggiuntiva -> N+1)</span><br>
+entityManager.clear();<br>
+Torneo t = torneoService.findByIdEagerLoad(id);<br>
+<span class="code-kw">int</span> size = t.getPartite().size();<br><br>
+<span class="code-cm">// JOIN FETCH (1 query ottimizzata)</span><br>
+entityManager.clear();<br>
+Torneo t = torneoService.findByIdOptimized(id);<br>
+<span class="code-kw">int</span> size = t.getPartite().size();
+                </div>
+            </div>
+
+        </div><!-- end th:unless error -->
+
+        <div style="text-align:center; margin-top:20px;">
+            <a href="/admin" class="back-btn">← Torna al Pannello Admin</a>
+        </div>
+
+    </main>
+</body>
+</html>

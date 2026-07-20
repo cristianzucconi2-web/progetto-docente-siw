@@ -1,0 +1,29 @@
+.data-table th {
+    background-color: #0d284a; /* Blu scuro specifico */
+    color: white;
+}
+
+/* torneo.css */
+.squadre-list { 
+    display: flex; 
+    gap: 10px;           /* Spazio tra le pillole */
+    flex-wrap: wrap;     /* Fondamentale: va a capo se finisce lo spazio */
+    margin-bottom: 25px;
+}
+
+.squadra-pill { 
+    background: #f8f9fa; 
+    padding: 10px 18px; 
+    border-radius: 50px; /* Pillola bella arrotondata */
+    color: #0d284a; 
+    font-weight: 600; 
+    text-decoration: none;
+    border: 1px solid #dee2e6; /* Un leggero bordo per staccarle dallo sfondo */
+    transition: all 0.2s ease;
+}
+
+.squadra-pill:hover { 
+    background: #0d284a; 
+    color: white; 
+    border-color: #0d284a;
+}

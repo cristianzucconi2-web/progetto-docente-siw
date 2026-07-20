@@ -1,0 +1,25 @@
+/* Stile del titolo */
+.team-title {
+    border-bottom: 2px solid var(--navbar-bg);
+    padding-bottom: 10px;
+    font-size: 2rem;
+}
+
+/* Stile del box informativo */
+.team-info {
+    margin: 20px 0;
+    background: #fff;
+    padding: 15px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+}
+
+/* Stile per i paragrafi dentro il box */
+.team-info p {
+    margin: 5px 0;
+    color: #444;
+}
+
+.team-info strong {
+    color: var(--navbar-bg);
+}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Tutti i Giocatori</title>
+</head>
+
+<body>
+	<h1>Elenco Completo Giocatori</h1>
+
+	<table>
+		<thead>
+			<tr>
+				<th>Giocatore</th>
+				<th>Ruolo</th>
+				<th>Squadra</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="giocatore : ${giocatori}">
+				<td>
+					<a th:href="@{'/giocatore/' + ${giocatore.id}}">
+						<span th:text="${giocatore.nome}">Mario</span>
+						<span th:text="${giocatore.cognome}">Rossi</span>
+					</a>
+				</td>
+				<td th:text="${giocatore.ruolo}">Ruolo</td>
+				<td>
+					<a th:if="${giocatore.squadra != null}" th:href="@{'/squadra/' + ${giocatore.squadra.id}}"
+						th:text="${giocatore.squadra.nome}">Nome Squadra</a>
+					<span th:if="${giocatore.squadra == null}">Senza squadra</span>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<hr>
+	<a href="/tornei">Torna ai Tornei</a>
+</body>
+
+</html>

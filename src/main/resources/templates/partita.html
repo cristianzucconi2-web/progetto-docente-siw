@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${partita.teamHome.nome} + ' vs ' + ${partita.teamAway.nome} + ' - SiwCalcio'">Dettaglio Partita - SiwCalcio</title>
+    <meta name="description" th:content="'Dettaglio della partita: ' + ${partita.teamHome.nome} + ' vs ' + ${partita.teamAway.nome}">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <link rel="stylesheet" th:href="@{/css/navbar.css}" />
+    <style>
+        .partita-hero {
+            background: linear-gradient(135deg, #0d284a 0%, #1a4a7a 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .match-score {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #ffc107;
+        }
+        .match-teams {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        .match-info {
+            color: #ccc;
+            font-size: 0.95rem;
+        }
+        .match-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .status-played { background: #27ae60; color: white; }
+        .status-scheduled { background: #e67e22; color: white; }
+        .status-cancelled { background: #e74c3c; color: white; }
+        .commento-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .commento-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .commento-author { font-weight: bold; color: #0d284a; }
+        .commento-text { margin: 8px 0; color: #333; line-height: 1.5; }
+        .commento-actions { display: flex; gap: 10px; margin-top: 8px; }
+        .commento-form { background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 20px; margin-top: 20px; }
+        .commento-form textarea { width: 100%; border: 1px solid #dee2e6; border-radius: 6px; padding: 10px; font-size: 0.95rem; resize: vertical; box-sizing: border-box; }
+        .btn-submit { background: #0d284a; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .btn-submit:hover { background: #1a4a7a; }
+        .btn-danger { background: #e74c3c; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
+        .btn-edit { color: #0d284a; text-decoration: none; font-size: 0.85rem; font-weight: bold; }
+        .partita-container { max-width: 800px; margin: 0 auto; padding: 0 20px 40px; }
+        .section-title { color: #0d284a; border-bottom: 2px solid #0d284a; padding-bottom: 8px; margin-top: 30px; }
+        .empty-state { color: #999; font-style: italic; padding: 20px; text-align: center; }
+        .back-link { display: inline-block; margin-top: 20px; color: #0d284a; font-weight: bold; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+        .login-prompt { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 15px; text-align: center; margin-top: 20px; }
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+
+    <!-- Hero con score -->
+    <div class="partita-hero">
+        <div class="match-teams" th:text="${partita.teamHome.nome} + ' vs ' + ${partita.teamAway.nome}">Squadra A vs Squadra B</div>
+        
+        <div class="match-score" th:if="${partita.stato.name() == 'PLAYED'}">
+            <span th:text="${partita.goalsHome}">0</span>
+            <span style="color: white;"> - </span>
+            <span th:text="${partita.goalsAway}">0</span>
+        </div>
+        <div class="match-score" th:unless="${partita.stato.name() == 'PLAYED'}" style="font-size: 2rem;">
+            <i class='bx bx-time-five'></i>
+        </div>
+        
+        <div class="match-info">
+            <span th:text="${#temporals.format(partita.dataOra, 'dd/MM/yyyy HH:mm')}">Data</span>
+            &nbsp;·&nbsp;
+            <span th:text="${partita.luogo}">Luogo</span>
+            &nbsp;·&nbsp;
+            <span>Arbitro: <span th:text="${partita.arbitro.nome} + ' ' + ${partita.arbitro.cognome}">Arbitro</span></span>
+        </div>
+        
+        <span th:class="'match-status ' + (${partita.stato.name() == 'PLAYED'} ? 'status-played' : (${partita.stato.name() == 'CANCELLED'} ? 'status-cancelled' : 'status-scheduled'))" 
+              th:text="${partita.stato}">STATO</span>
+    </div>
+
+    <div class="partita-container">
+        <!-- Admin actions -->
+        <div th:if="${credentials != null and credentials.role == 'ADMIN'}" class="admin-box" style="margin-bottom: 20px;">
+            <strong>⚙ Azioni Admin:</strong>
+            <a th:href="@{'/admin/modificaPartita/' + ${partita.id}}" class="btn-primary" style="margin-left: 15px; padding: 6px 14px; font-size: 0.9rem;">Inserisci Risultato</a>
+            <form th:action="@{'/admin/eliminaPartita/' + ${partita.id}}" method="post" style="display:inline; margin-left: 10px;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <button type="submit" class="btn-danger" onclick="return confirm('Eliminare questa partita?');">Elimina Partita</button>
+            </form>
+        </div>
+
+        <!-- Commenti -->
+        <h2 class="section-title">💬 Commenti</h2>
+
+        <div th:if="${not #lists.isEmpty(partita.commenti)}">
+            <div th:each="c : ${partita.commenti}" class="commento-card">
+                <div class="commento-header">
+                    <span class="commento-author" th:text="${c.autore.name} + ' ' + ${c.autore.surname}">Autore</span>
+                    <span th:text="${#temporals.format(c.timestamp, 'dd/MM/yyyy HH:mm')}">Data</span>
+                </div>
+                <p class="commento-text" th:text="${c.testo}">Testo del commento</p>
+                <div class="commento-actions">
+                    <a th:if="${credentials != null and credentials.user.id == c.autore.id}" 
+                       th:href="@{'/commento/modifica/' + ${c.id}}" class="btn-edit">✏ Modifica</a>
+                    <form th:if="${(credentials != null and credentials.role == 'ADMIN') or (credentials != null and credentials.user.id == c.autore.id)}"
+                          th:action="@{'/commento/elimina/' + ${c.id}}" method="post" style="display:inline;">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <button type="submit" class="btn-danger" onclick="return confirm('Eliminare questo commento?');">🗑 Elimina</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div th:if="${#lists.isEmpty(partita.commenti)}" class="empty-state">
+            Ancora nessun commento. Sii il primo!
+        </div>
+
+        <!-- Form commento per utenti loggati -->
+        <div sec:authorize="isAuthenticated()" class="commento-form">
+            <h3 style="margin-top: 0; color: #0d284a;">Lascia un commento</h3>
+            <form th:action="@{'/partita/' + ${partita.id} + '/commento'}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <textarea name="testo" rows="4" required placeholder="Scrivi qui il tuo commento..."></textarea>
+                <br>
+                <button type="submit" class="btn-submit">📤 Pubblica Commento</button>
+            </form>
+        </div>
+
+        <div sec:authorize="isAnonymous()" class="login-prompt">
+            <p><a href="/login">Accedi</a> per poter commentare questa partita.</p>
+        </div>
+
+        <a th:href="@{'/torneo/' + ${partita.torneo.id}}" class="back-link">← Torna al torneo</a>
+    </div>
+</body>
+
+</html>

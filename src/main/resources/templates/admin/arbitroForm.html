@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title th:text="${arbitro.id == null ? 'Nuovo Arbitro' : 'Modifica Arbitro'} + ' - SiwCalcio Admin'">Arbitro Form -
+		SiwCalcio</title>
+	<link rel="stylesheet" th:href="@{/css/global.css}" />
+	<link rel="stylesheet" th:href="@{/css/navbar.css}" />
+	<link rel="stylesheet" th:href="@{/css/admin-form.css}" />
+</head>
+
+<body>
+	<div th:replace="~{fragments/navbar :: nav}"></div>
+
+	<main class="container">
+		<h1 th:text="${arbitro.id == null ? '+ Nuovo Arbitro' : 'Modifica Arbitro'}">Form Arbitro</h1>
+
+		<form th:action="${arbitro.id == null ? '/admin/nuovoArbitro' : '/admin/modificaArbitro/' + arbitro.id}"
+			th:object="${arbitro}" method="post" class="admin-form">
+			<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+			<div class="form-group">
+				<label for="nome">Nome</label>
+				<input type="text" id="nome" th:field="*{nome}" required />
+				<span class="error" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></span>
+			</div>
+
+			<div class="form-group">
+				<label for="cognome">Cognome</label>
+				<input type="text" id="cognome" th:field="*{cognome}" required />
+				<span class="error" th:if="${#fields.hasErrors('cognome')}" th:errors="*{cognome}"></span>
+			</div>
+
+			<div class="form-group">
+				<label for="codiceArbitrale">Codice Arbitrale</label>
+				<input type="text" id="codiceArbitrale" th:field="*{codiceArbitrale}" placeholder="es. ARB001" required
+					style="font-family: monospace;" />
+				<span class="error" th:if="${#fields.hasErrors('codiceArbitrale')}"
+					th:errors="*{codiceArbitrale}"></span>
+			</div>
+
+			<div class="form-actions">
+				<button type="submit" class="btn-primary">💾 Salva Arbitro</button>
+				<a href="/admin/arbitri" class="btn-primary"
+					style="background-color: #6c757d; margin-left: 10px;">Annulla</a>
+			</div>
+		</form>
+	</main>
+</body>
+
+</html>

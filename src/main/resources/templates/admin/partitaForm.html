@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuova Partita — SiwCalcio Admin</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <link rel="stylesheet" th:href="@{/css/navbar.css}" />
+    <link rel="stylesheet" th:href="@{/css/admin-form.css}" />
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+    
+    <main class="container">
+        <div class="form-container">
+            <h2 style="color: #0d284a; margin-top: 0; text-align: center; margin-bottom: 25px;">📅 Registra Nuova Partita</h2>
+            
+            <form th:action="@{/admin/nuovaPartita}" th:object="${partita}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <input type="hidden" th:field="*{torneo.id}" />
+
+                <div class="form-group">
+                    <label for="dataOra">Data e Ora:</label>
+                    <input type="datetime-local" id="dataOra" th:field="*{dataOra}" required>
+                    <p th:if="${#fields.hasErrors('dataOra')}" th:errors="*{dataOra}" style="color: red; font-size: 0.85rem; margin-top: 5px;"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="luogo">Luogo:</label>
+                    <input type="text" id="luogo" th:field="*{luogo}" required placeholder="es. Campo Sportivo Comunale">
+                    <p th:if="${#fields.hasErrors('luogo')}" th:errors="*{luogo}" style="color: red; font-size: 0.85rem; margin-top: 5px;"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="teamHome">Squadra Casa:</label>
+                    <select id="teamHome" th:field="*{teamHome.id}" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background-color: white;">
+                        <option th:each="s : ${squadre}" th:value="${s.id}" th:text="${s.nome}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="teamAway">Squadra Ospite:</label>
+                    <select id="teamAway" th:field="*{teamAway.id}" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background-color: white;">
+                        <option th:each="s : ${squadre}" th:value="${s.id}" th:text="${s.nome}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="arbitro">Arbitro:</label>
+                    <select id="arbitro" th:field="*{arbitro.id}" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background-color: white;">
+                        <option value="">-- Nessun arbitro --</option>
+                        <option th:each="a : ${arbitri}" 
+                                th:value="${a.id}" 
+                                th:text="${a.nome + ' ' + a.cognome}">
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit">💾 Crea Partita</button>
+            </form>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <a th:href="@{'/torneo/' + ${partita.torneo.id}}" style="color: #6c757d; text-decoration: none; font-weight: bold;">Annulla</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

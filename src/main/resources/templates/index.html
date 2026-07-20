@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>SiwCalcio - Home</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h1>La piattaforma del Calcio Locale</h1>
+            <p>Gestisci tornei, squadre e statistiche con una piattaforma dedicata.</p>
+            <a th:href="@{/tornei}" class="btn btn-gold">Visualizza i Tornei</a>
+        </div>
+    </section>
+	
+    <section class="features">
+        <div class="feature-card">
+            <h3>Tornei</h3>
+            <p>Classifiche aggiornate, calendario partite e storico.</p>
+            <a th:href="@{/tornei}">Vai ai Tornei →</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>Squadre</h3>
+            <p>Statistiche delle squadre, rose giocatori e palmarès.</p>
+            <a th:href="@{/squadre}">Vai alle Squadre →</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>Classifiche</h3>
+            <p>Visualizza le classifiche in tempo reale.</p>
+            <a th:href="@{/tornei}">Scegli un torneo →</a>
+        </div>
+    </section>
+</body>
+</html>

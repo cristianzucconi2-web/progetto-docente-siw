@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Amministratore - SiwCalcio</title>
+    <meta name="description" content="Pannello di controllo amministratore per la gestione del sistema SiwCalcio">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <link rel="stylesheet" th:href="@{/css/navbar.css}" />
+    <style>
+        .admin-hero {
+            background: linear-gradient(135deg, #0d284a 0%, #1a4a7a 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .admin-hero h1 { margin: 0; font-size: 2rem; }
+        .admin-hero p { color: #ccc; margin: 8px 0 0; }
+        .dashboard-container { max-width: 1000px; margin: 0 auto; padding: 0 20px 40px; }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .admin-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .admin-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+        .admin-card .card-icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .admin-card h3 { color: #0d284a; margin: 0 0 8px; font-size: 1.1rem; }
+        .admin-card p { color: #666; font-size: 0.88rem; margin: 0 0 15px; }
+        .btn-admin {
+            display: inline-block;
+            background: #0d284a;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .btn-admin:hover { background: #1a4a7a; text-decoration: none; color: white; }
+        .section-divider { border: none; border-top: 1px solid #dee2e6; margin: 30px 0; }
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+
+    <div class="admin-hero">
+        <h1>⚙ Pannello Amministratore</h1>
+        <p>Gestisci tutti gli aspetti del sistema SiwCalcio</p>
+    </div>
+
+    <div class="dashboard-container">
+        <h2 style="color: #0d284a; margin-bottom: 20px;">Gestione Competizioni</h2>
+        <div class="dashboard-grid">
+            <div class="admin-card">
+                <div class="card-icon">🏆</div>
+                <h3>Tornei</h3>
+                <p>Crea e gestisci i tornei di calcio amatoriale</p>
+                <a href="/tornei" class="btn-admin">Gestisci Tornei</a>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-icon">⚽</div>
+                <h3>Squadre</h3>
+                <p>Aggiungi e modifica le squadre partecipanti</p>
+                <a href="/squadre" class="btn-admin">Gestisci Squadre</a>
+            </div>
+
+            
+
+            <div class="admin-card">
+                <div class="card-icon">🟨</div>
+                <h3>Arbitri</h3>
+                <p>Registra e gestisci il parco arbitrale</p>
+                <a href="/admin/arbitri" class="btn-admin">Gestisci Arbitri</a>
+            </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <h2 style="color: #0d284a; margin-bottom: 20px;">Azioni Rapide</h2>
+        <div class="dashboard-grid">
+            <div class="admin-card">
+                <div class="card-icon">➕</div>
+                <h3>Nuovo Torneo</h3>
+                <p>Crea un nuovo torneo da zero</p>
+                <a href="/admin/nuovoTorneo" class="btn-admin">Crea Torneo</a>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-icon">🏟️</div>
+                <h3>Nuova Squadra</h3>
+                <p>Aggiungi una nuova squadra al sistema</p>
+                <a href="/admin/nuovaSquadra" class="btn-admin">Crea Squadra</a>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-icon">📋</div>
+                <h3>Nuovo Giocatore</h3>
+                <p>Aggiungi un giocatore ad una squadra</p>
+                <a href="/admin/nuovoGiocatore" class="btn-admin">Aggiungi Giocatore</a>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-icon">🏅</div>
+                <h3>Nuovo Arbitro</h3>
+                <p>Registra un nuovo arbitro nel sistema</p>
+                <a href="/admin/nuovoArbitro" class="btn-admin">Aggiungi Arbitro</a>
+            </div>
+        <hr class="section-divider">
+
+        <h2 style="color: #0d284a; margin-bottom: 20px;">Prestazioni ed Efficienza (8.2)</h2>
+        <div class="dashboard-grid">
+            <div class="admin-card" style="grid-column: span 2;">
+                <div class="card-icon">⚡</div>
+                <h3>Analisi Prestazionale (Live Test)</h3>
+                <p>Esegui un benchmark empirico sul caricamento del torneo confrontando le strategie Lazy (N+1 query), Join Fetch JPQL ed EntityGraph dichiarativo.</p>
+                <a href="/admin/performance" class="btn-admin" style="background: #27ae60;">Avvia Analisi Comparativa</a>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="/" style="color: #0d284a; font-weight: bold; text-decoration: none;">← Torna alla Home Pubblica</a>
+        </div>
+    </div>
+
+</body>
+</html>

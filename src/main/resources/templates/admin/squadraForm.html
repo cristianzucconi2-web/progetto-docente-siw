@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuova Squadra — SiwCalcio Admin</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <link rel="stylesheet" th:href="@{/css/navbar.css}" />
+    <link rel="stylesheet" th:href="@{/css/admin-form.css}" />
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+    
+    <main class="container">
+        <div class="form-container">
+            <h2 style="color: #0d284a; margin-top: 0; text-align: center; margin-bottom: 25px;">🛡️ Crea Nuova Squadra</h2>
+            
+            <form th:action="@{/admin/nuovaSquadra}" th:object="${squadra}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                <div class="form-group">
+                    <label for="nome">Nome Squadra:</label>
+                    <input type="text" id="nome" th:field="*{nome}" required>
+                    <p th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}" style="color: red; font-size: 0.85rem; margin-top: 5px;"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="annoFondazione">Anno di Fondazione:</label>
+                    <input type="number" id="annoFondazione" th:field="*{annoFondazione}" required min="1600">
+                    <p th:if="${#fields.hasErrors('annoFondazione')}" th:errors="*{annoFondazione}" style="color: red; font-size: 0.85rem; margin-top: 5px;"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="citta">Città:</label>
+                    <input type="text" id="citta" th:field="*{citta}" required>
+                    <p th:if="${#fields.hasErrors('citta')}" th:errors="*{citta}" style="color: red; font-size: 0.85rem; margin-top: 5px;"></p>
+                </div>
+
+                <button type="submit" class="btn-submit">💾 Crea Squadra</button>
+            </form>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="/squadre" style="color: #6c757d; text-decoration: none; font-weight: bold;">Annulla</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

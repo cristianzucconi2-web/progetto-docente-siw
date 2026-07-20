@@ -1,0 +1,38 @@
+/* admin.css */
+.admin-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 30px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.admin-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    transition: transform 0.2s;
+}
+
+.admin-card:hover { transform: translateY(-5px); }
+
+.admin-card h3 { color: #0d284a; margin-bottom: 20px; }
+
+.btn-admin {
+    display: block;
+    padding: 12px;
+    background: #0d284a;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.btn-admin:hover { background: #1a4a82; }

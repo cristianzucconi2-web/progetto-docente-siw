@@ -1,0 +1,40 @@
+/* admin-form.css */
+.form-container {
+    max-width: 500px;
+    /* Aumentiamo il margine superiore per staccarlo dalla navbar */
+    margin: 60px auto 40px auto; 
+    padding: 40px; /* Più spazio interno per non far toccare gli input ai bordi */
+    background: white;
+    border-radius: 16px; /* Bordi un po' più arrotondati per un look moderno */
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* Ombra più soffusa */
+    border: 1px solid #eee; /* Leggero bordo per definirlo meglio */
+}
+
+
+.form-group { margin-bottom: 20px; }
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-group input, .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-sizing: border-box; /* Importante per far stare tutto nel box */
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 12px;
+    background: #0d284a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}

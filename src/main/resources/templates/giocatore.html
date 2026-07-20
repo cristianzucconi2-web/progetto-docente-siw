@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${giocatore.nome} + ' ' + ${giocatore.cognome} + ' - SiwCalcio'">Dettaglio Giocatore - SiwCalcio</title>
+    <meta name="description" th:content="'Scheda del giocatore ' + ${giocatore.nome} + ' ' + ${giocatore.cognome}">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <link rel="stylesheet" th:href="@{/css/navbar.css}" />
+    <link rel="stylesheet" th:href="@{/css/giocatore.css}" />
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+
+    <div class="giocatore-container">
+        <h1 th:text="${giocatore.nome} + ' ' + ${giocatore.cognome}" class="giocatore-title">Nome Cognome</h1>
+
+        <ul class="giocatore-info">
+            <li><strong>Ruolo:</strong> <span th:text="${giocatore.ruolo}"></span></li>
+            <li><strong>Data di nascita:</strong> <span th:text="${#temporals.format(giocatore.dataNascita, 'dd/MM/yyyy')}"></span></li>
+            <li><strong>Altezza:</strong> <span th:text="${giocatore.altezza}"></span> cm</li>
+            <li th:if="${giocatore.squadra != null}">
+                <strong>Squadra:</strong> 
+                <a th:href="@{'/squadra/' + ${giocatore.squadra.id}}" th:text="${giocatore.squadra.nome}"></a>
+            </li>
+        </ul>
+
+        <div style="margin-top: 30px;">
+            <a th:if="${giocatore.squadra != null}" th:href="@{'/squadra/' + ${giocatore.squadra.id}}" class="btn-nav">Torna alla squadra</a>
+            <a href="/squadre" class="btn-nav" style="background-color: #6c757d;">Elenco squadre</a>
+        </div>
+    </div>
+
+</body>
+</html>

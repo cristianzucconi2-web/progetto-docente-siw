@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Risultato Partita — SiwCalcio Admin</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <link rel="stylesheet" th:href="@{/css/navbar.css}" />
+    <link rel="stylesheet" th:href="@{/css/admin-form.css}" />
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+    
+    <main class="container">
+        <div class="form-container">
+            <h2 style="color: #0d284a; margin-top: 0; text-align: center; margin-bottom: 10px;">🏆 Inserisci Risultato</h2>
+            
+            <h3 style="text-align: center; color: #666; margin-top: 0; margin-bottom: 25px; font-weight: normal;">
+                <span th:text="${partita.teamHome.nome}" style="font-weight: bold; color: #0d284a;">Casa</span> 
+                <span> vs </span> 
+                <span th:text="${partita.teamAway.nome}" style="font-weight: bold; color: #0d284a;">Ospite</span>
+            </h3>
+            
+            <form th:action="@{'/admin/modificaPartita/' + ${partita.id}}" th:object="${partita}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-group">
+                    <label for="goalsHome">Gol Casa:</label>
+                    <input type="number" id="goalsHome" th:field="*{goalsHome}" min="0" required>
+                    <p th:if="${#fields.hasErrors('goalsHome')}" th:errors="*{goalsHome}" style="color: red; font-size: 0.85rem; margin-top: 5px;"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="goalsAway">Gol Ospite:</label>
+                    <input type="number" id="goalsAway" th:field="*{goalsAway}" min="0" required>
+                    <p th:if="${#fields.hasErrors('goalsAway')}" th:errors="*{goalsAway}" style="color: red; font-size: 0.85rem; margin-top: 5px;"></p>
+                </div>
+
+                <button type="submit" class="btn-submit">💾 Salva Risultato</button>
+            </form>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <a th:href="@{'/torneo/' + ${partita.torneo.id}}" style="color: #6c757d; text-decoration: none; font-weight: bold;">Annulla</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

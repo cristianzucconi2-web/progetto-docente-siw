@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+    <nav th:fragment="nav" class="navbar">
+        <div class="logo">SiwCalcio</div>
+        
+        <!-- Link centrali -->
+        <ul class="nav-links">
+            <li><a th:href="@{/}">Home</a></li>
+            <li><a th:href="@{/tornei}">Tornei</a></li>
+            <li><a th:href="@{/squadre}">Squadre</a></li>
+
+            <li sec:authorize="hasAuthority('ADMIN')"><a th:href="@{/admin}">Pannello Admin</a></li>
+        </ul>
+        
+        <!-- Blocco Auth a destra -->
+        <div class="nav-auth">
+            <!-- Se NON autenticato -->
+            <div sec:authorize="isAnonymous()">
+                <a th:href="@{/login}" class="btn-outline">Accedi</a>
+                <a th:href="@{/register}" class="btn-primary-nav">Registrati</a>
+            </div>
+            
+            <!-- Se autenticato -->
+            <div sec:authorize="isAuthenticated()">
+                <span style="color: white; margin-right: 15px;">Ciao, <span sec:authentication="name"></span>!</span>
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <button type="submit" class="btn-logout-nav">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+</body>
+</html>

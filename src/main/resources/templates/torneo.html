@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title th:text="${torneo.nome}">Dettaglio Torneo</title>
+	<link rel="stylesheet" th:href="@{/css/global.css}" />
+	<link rel="stylesheet" th:href="@{/css/navbar.css}" />
+	<link rel="stylesheet" th:href="@{/css/torneo.css}" />
+</head>
+
+<body>
+	<div th:replace="~{fragments/navbar :: nav}"></div>
+
+
+	<main style="padding: 20px; max-width: 1000px; margin: 0 auto;">
+		<h1 th:text="${torneo.nome}" class="torneo-title">Nome Torneo</h1>
+		<p class="torneo-meta">Anno: <span th:text="${torneo.anno}">Anno</span></p>
+		<p class="torneo-desc" th:text="${torneo.descrizione}">Descrizione</p>
+		
+
+
+
+		<h2>Squadre Partecipanti</h2>
+		<div th:if="${not #lists.isEmpty(torneo.squadre)}" class="squadre-list">
+			<a th:each="squadra : ${torneo.squadre}" th:href="@{'/squadra/' + ${squadra.id}}" th:text="${squadra.nome}"
+				class="squadra-pill">Nome Squadra</a>
+		</div>
+		<p th:if="${#lists.isEmpty(torneo.squadre)}">Nessuna squadra iscritta.</p>
+
+
+
+		<div th:if="${credentials != null and credentials.role == 'ADMIN'}" class="admin-box"
+			style="margin-top: 15px; margin-bottom: 25px;">
+			<h3>Gestione Squadre</h3>
+
+			<form th:action="@{'/admin/torneo/' + ${torneo.id} + '/aggiungiSquadra'}" method="post"
+				style="margin-bottom: 15px;">
+				<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+				<select name="squadraId"
+					style="padding: 5px 10px; border-radius: 4px; border: 1px solid var(--border-color); margin-right: 10px;">
+					<option th:each="s : ${tutteLeSquadre}" th:value="${s.id}" th:text="${s.nome}"></option>
+				</select>
+				<button type="submit" class="btn-action"
+					style="cursor: pointer; background-color: var(--navbar-bg); color: white; border: none; padding: 6px 12px; font-weight: bold; border-radius: 4px;">+
+					Aggiungi Squadra</button>
+			</form>
+
+			<div th:if="${not #lists.isEmpty(torneo.squadre)}">
+				<div th:each="s : ${torneo.squadre}"
+					style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; max-width: 300px;">
+					<span th:text="${s.nome}" style="font-weight: 600;"></span>
+					<form th:action="@{'/admin/torneo/' + ${torneo.id} + '/rimuoviSquadra/' + ${s.id}}" method="post"
+						style="display:inline;">
+						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+						<button type="submit" class="btn-delete"
+							style="padding: 2px 8px; font-size: 0.8rem;">Rimuovi</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+
+		<h2>Classifica</h2>
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th>Squadra</th>
+					<th>Punti</th>
+					<th>G</th>
+					<th>V</th>
+					<th>N</th>
+					<th>P</th>
+					<th>GF</th>
+					<th>GS</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="riga : ${classifica}">
+					<td th:text="${riga.squadra.nome}" style="font-weight: bold;">Squadra</td>
+					<td th:text="${riga.punti}">0</td>
+					<td th:text="${riga.giocate}">0</td>
+					<td th:text="${riga.vinte}">0</td>
+					<td th:text="${riga.pareggiate}">0</td>
+					<td th:text="${riga.perse}">0</td>
+					<td th:text="${riga.golFatti}">0</td>
+					<td th:text="${riga.golSubiti}">0</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<h2>Calendario Partite</h2>
+		<div th:if="${credentials != null and credentials.role == 'ADMIN'}" style="margin-bottom: 15px;">
+			<a th:href="@{'/admin/nuovaPartita/' + ${torneo.id}}" class="btn-add">+ Registra Nuova Partita</a>
+		</div>
+
+		<table class="data-table" th:if="${not #lists.isEmpty(torneo.partite)}">
+			<thead>
+				<tr>
+					<th>Data/Ora</th>
+					<th>Casa</th>
+					<th>Ospite</th>
+					<th>Risultato</th>
+					<th th:if="${credentials != null and credentials.role == 'ADMIN'}">Azioni</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="partita : ${torneo.partite}">
+					<td th:text="${#temporals.format(partita.dataOra, 'dd/MM HH:mm')}">Data</td>
+					<td><a th:href="@{'/partita/' + ${partita.id}}" th:text="${partita.teamHome.nome}">Casa</a></td>
+					<td><a th:href="@{'/partita/' + ${partita.id}}" th:text="${partita.teamAway.nome}">Ospite</a></td>
+					<td>
+						<span th:if="${partita.stato.name() == 'PLAYED'}"
+							th:text="${partita.goalsHome} + ' - ' + ${partita.goalsAway}" style="font-weight:bold;">0 -
+							0</span>
+						<span th:unless="${partita.stato.name() == 'PLAYED'}" th:text="${partita.stato}">Stato</span>
+					</td>
+					<td th:if="${credentials != null and credentials.role == 'ADMIN'}">
+						<a th:href="@{'/admin/modificaPartita/' + ${partita.id}}" class="btn-action">Risultato</a>
+						<form th:action="@{'/admin/eliminaPartita/' + ${partita.id}}" method="post"
+							style="display:inline;">
+							<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+							<button type="submit" class="btn-delete"
+								onclick="return confirm('Sei sicuro?');">Elimina</button>
+						</form>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</main>
+</body>
+
+</html>
