@@ -16,6 +16,7 @@ import it.uniroma3.siw.model.Partita;
 import it.uniroma3.siw.model.Partita.StatoPartita;
 import it.uniroma3.siw.model.Squadra;
 import it.uniroma3.siw.model.Torneo;
+import it.uniroma3.siw.repository.PartitaRepository;
 import it.uniroma3.siw.repository.TorneoRepository;
 
 @Service
@@ -26,6 +27,7 @@ public class TorneoService {
     @Autowired private PartitaService partitaService;
     @Autowired private ArbitroService arbitroService;
     @Autowired private SquadraService squadraService;
+    @Autowired private PartitaRepository partitaRepository;
 
     @Transactional
     public void save(Torneo torneo) {
@@ -210,6 +212,37 @@ public class TorneoService {
         if (torneo.getSquadre() != null) {
             torneo.getSquadre().removeIf(s -> s.getId().equals(squadraId));
             torneoRepository.save(torneo);
+        }
+    }
+    
+    
+  
+
+    public void rimuoviSquadraEPartiteCorrelate(Long torneoId, Long squadraId) {
+        Torneo torneo = this.findById(torneoId);
+        Squadra squadra = this.squadraService.findById(squadraId);
+
+        if (torneo != null && squadra != null) {
+            // 1. Rimuove la squadra dal torneo (tabella di join)
+            torneo.getSquadre().remove(squadra);
+
+            // 2. Trova e rimuove dal database tutte le partite che coinvolgono questa squadra nel torneo
+            List<Partita> partiteDaEliminare = new ArrayList<>();
+            for (Partita p : torneo.getPartite()) {
+                if ((p.getTeamHome() != null && p.getTeamHome().getId().equals(squadraId)) ||
+                    (p.getTeamAway() != null && p.getTeamAway().getId().equals(squadraId))) {
+                    partiteDaEliminare.add(p);
+                }
+            }
+
+            // Le rimuove dalla collezione del torneo
+            torneo.getPartite().removeAll(partiteDaEliminare);
+
+            // Salva il torneo aggiornato
+            this.save(torneo);
+
+            // 3. Cancella fisicamente le partite dal database in modo che scompaiano del tutto
+            partitaRepository.deleteAll(partiteDaEliminare);
         }
     }
 }

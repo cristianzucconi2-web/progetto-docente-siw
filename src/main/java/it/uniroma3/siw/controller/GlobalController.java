@@ -43,4 +43,5 @@ public class GlobalController {
     	return squadraService.count();
         
     }
+    
 */

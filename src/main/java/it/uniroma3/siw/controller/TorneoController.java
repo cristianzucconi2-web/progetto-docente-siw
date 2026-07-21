@@ -109,13 +109,20 @@ public class TorneoController {
         
         // Se ci sono errori (es. nome mancante), ricarica la pagina del form
         if (bindingResult.hasErrors()) {
+            model.addAttribute("squadre", squadraService.findAll()); 
             return "admin/torneoForm";
         }
         
-        // Salva il torneo tramite il tuo Service
+        // 1. Salva il torneo (restituisce void)
         torneoService.save(torneo);
         
-        // Torna alla lista tornei
+        // 2. Genera il calendario (se il service ha bisogno dell'ID, lo prendiamo dal torneo appena salvato)
+        if (torneo.getId() != null) {
+            torneoService.generaCalendario(torneo.getId());
+            return "redirect:/tornei";     // oppure return "redirect:/torneo/" + torneo.getId();
+        }
+        
+        // Se per caso l'ID non fosse disponibile subito, torna alla lista dei tornei
         return "redirect:/tornei";
     }
     
@@ -160,12 +167,15 @@ public class TorneoController {
     @PostMapping("/admin/torneo/{id}/aggiungiSquadra")
     public String aggiungiSquadra(@PathVariable Long id, @RequestParam Long squadraId) {
         torneoService.aggiungiSquadra(id, squadraId);
+        torneoService.generaCalendario(id);
         return "redirect:/torneo/" + id;
     }
 
     @PostMapping("/admin/torneo/{id}/rimuoviSquadra/{squadraId}")
     public String rimuoviSquadra(@PathVariable Long id, @PathVariable Long squadraId) {
-        torneoService.rimuoviSquadra(id, squadraId);
+       // torneoService.rimuoviSquadra(id, squadraId);
+    	torneoService.rimuoviSquadraEPartiteCorrelate(id, squadraId);   
+    	//     torneoService.generaCalendario(id);
         return "redirect:/torneo/" + id;
     }
     

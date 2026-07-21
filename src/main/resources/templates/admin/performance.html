@@ -341,7 +341,7 @@ Optional&lt;Torneo&gt; <span class="code-kw">findByIdWithDetails</span>(<span cl
 Optional&lt;Torneo&gt; <span class="code-kw">findWithEntityGraphById</span>(Long id);
                 </div>
 
-                <h3>Strategia B — EAGER reale (TorneoRepository.java)</h3>
+                <h3>Strategia B — EAGER  (TorneoRepository.java)</h3>
                 <div class="code-block">
 <span class="code-ann">@EntityGraph</span>(attributePaths = {<span class="code-str">"partite"</span>}, type = EntityGraph.EntityGraphType.<span class="code-kw">LOAD</span>)<br>
 Optional&lt;Torneo&gt; <span class="code-kw">findWithEagerLoadById</span>(Long id);
